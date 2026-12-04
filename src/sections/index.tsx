@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { ArrowRight, Check, ChevronDown, Github, Linkedin, Mail, Sparkles, UserRound } from 'lucide-react'
+import { useState, type FormEvent } from 'react'
+import { ArrowRight, Bot, Check, ChevronDown, Github, Globe, LayoutDashboard, Linkedin, Mail, MessageCircle, ShieldCheck, Sparkles, UserRound, Workflow } from 'lucide-react'
 import { site, wa, msgs } from '../config/site'
 import { problems, services, projects, steps, differentials, faq, type Category } from '../data/content'
 import { Container, Reveal, SectionTitle, Button, WaButton } from '../components/ui'
@@ -225,17 +225,161 @@ export function Faq() {
   )
 }
 
-export const Contact = () => (
-  <section id="contato" className="bg-ink py-20 text-white sm:py-28">
-    <Container className="max-w-3xl text-center">
-      <h2 className="font-display text-3xl font-extrabold leading-tight sm:text-5xl">Seu próximo projeto pode começar com uma conversa.</h2>
-      <p className="mx-auto mt-6 max-w-xl text-lg text-white/70">Conte um pouco sobre sua empresa, sua ideia ou o problema que deseja resolver. Vamos encontrar juntos uma solução tecnológica adequada para o seu negócio.</p>
-      <div className="mt-9 flex justify-center"><WaButton msg={msgs.talk}>Conversar pelo WhatsApp</WaButton></div>
-      <div className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-white/75">
-        <a className="inline-flex min-h-[44px] items-center gap-2 hover:text-white" href={`mailto:${site.email}`}><Mail size={16} />{site.email}</a>
-        <a className="inline-flex min-h-[44px] items-center gap-2 hover:text-white" href={site.linkedin} target="_blank" rel="noopener noreferrer"><Linkedin size={16} />LinkedIn</a>
-        <a className="inline-flex min-h-[44px] items-center gap-2 hover:text-white" href={site.github} target="_blank" rel="noopener noreferrer"><Github size={16} />GitHub</a>
-      </div>
-    </Container>
-  </section>
-)
+const contactSolutions = [
+  { value: 'Site ou landing page', title: 'Site / Landing page', description: 'Presença profissional e páginas de alta conversão', icon: Globe },
+  { value: 'Sistema personalizado', title: 'Sistema sob medida', description: 'Painéis, gestão de pedidos, CRM e plataformas web', icon: LayoutDashboard },
+  { value: 'Automação ou agente de IA', title: 'Automação / Agente de IA', description: 'WhatsApp inteligente, fluxos e integrações entre APIs', icon: Bot },
+  { value: 'Outro projeto', title: 'Outro', description: 'Consultoria técnica ou projeto híbrido personalizado', icon: Workflow },
+] as const
+
+export function Contact() {
+  const [solution, setSolution] = useState('')
+  const [projectSummary, setProjectSummary] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitStatus, setSubmitStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
+
+  const submitContactForm = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const form = event.currentTarget
+    const formData = new FormData(form)
+    formData.set('_subject', 'Novo pedido de orçamento pelo portfólio')
+    const contact = formData.get('contact')?.toString().trim() ?? ''
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) formData.set('_replyto', contact)
+
+    setIsSubmitting(true)
+    setSubmitStatus(null)
+    try {
+      const response = await fetch(site.formspreeEndpoint, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: formData,
+      })
+
+      if (!response.ok) {
+        setSubmitStatus({ type: 'error', message: `Não foi possível enviar agora (erro ${response.status}). Tente novamente ou fale comigo pelo WhatsApp.` })
+        return
+      }
+
+      form.reset()
+      setSolution('')
+      setProjectSummary('')
+      setSubmitStatus({ type: 'success', message: 'Solicitação enviada! Obrigado pelo contato. Vou retornar assim que possível.' })
+    } catch (error) {
+      console.error('Erro ao enviar o formulário de contato:', error)
+      setSubmitStatus({ type: 'error', message: 'Não foi possível conectar ao serviço de envio. Verifique sua conexão e tente novamente ou fale comigo pelo WhatsApp.' })
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  return (
+    <section id="contato" className="bg-ink py-16 text-white sm:py-24">
+      <Container className="grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:items-center lg:gap-14">
+        <div>
+          <h2 className="font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl xl:text-5xl">
+            Vamos tirar seu projeto <span className="text-blue-300">do papel.</span>
+          </h2>
+          <p className="mt-4 max-w-lg leading-relaxed text-white/70">
+            Atendimento consultivo para entender a operação do seu negócio, identificar oportunidades e desenhar a solução digital ideal.
+          </p>
+
+          <div className="mt-7 grid gap-3">
+            <a href={wa(msgs.talk)} target="_blank" rel="noopener noreferrer"
+              className="group flex min-h-[76px] items-center gap-4 rounded-xl border border-white/10 bg-white/[0.04] p-4 transition hover:border-cobalt/50 hover:bg-white/[0.07]">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-cobalt/30 bg-cobalt/10 text-blue-300"><MessageCircle size={20} /></span>
+              <span className="min-w-0">
+                <span className="block font-bold">Conversar no WhatsApp</span>
+                <span className="mt-1 block text-xs text-white/55">Resposta rápida para alinhar ideias e próximos passos</span>
+              </span>
+              <ArrowRight size={17} className="ml-auto shrink-0 text-white/40 transition group-hover:translate-x-1 group-hover:text-white" />
+            </a>
+            <a href={`mailto:${site.email}`}
+              className="flex min-h-[68px] items-center gap-4 rounded-xl border border-white/10 bg-white/[0.04] p-4 transition hover:border-cobalt/50 hover:bg-white/[0.07]">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/[0.04] text-white/75"><Mail size={19} /></span>
+              <span className="min-w-0">
+                <span className="block text-xs text-white/55">E-mail comercial</span>
+                <span className="mt-1 block break-all text-sm font-semibold">{site.email}</span>
+              </span>
+            </a>
+          </div>
+
+          <div className="mt-7 grid gap-4 border-t border-white/10 pt-6 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+            <div className="flex items-start gap-3">
+              <ShieldCheck size={19} className="mt-0.5 shrink-0 text-blue-300" />
+              <div><h3 className="text-sm font-bold">Orçamento sem compromisso</h3><p className="mt-1 text-xs leading-relaxed text-white/55">Receba uma estimativa clara de escopo, investimento e prazo.</p></div>
+            </div>
+            <div className="flex items-start gap-3">
+              <UserRound size={19} className="mt-0.5 shrink-0 text-blue-300" />
+              <div><h3 className="text-sm font-bold">Atendimento direto</h3><p className="mt-1 text-xs leading-relaxed text-white/55">Conversa técnica e estratégica do início à entrega.</p></div>
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/55">
+            <a className="inline-flex min-h-[40px] items-center gap-2 transition hover:text-white" href={site.linkedin} target="_blank" rel="noopener noreferrer"><Linkedin size={16} />LinkedIn</a>
+            <a className="inline-flex min-h-[40px] items-center gap-2 transition hover:text-white" href={site.github} target="_blank" rel="noopener noreferrer"><Github size={16} />GitHub</a>
+          </div>
+        </div>
+
+        <form onSubmit={submitContactForm} className="rounded-2xl border border-white/10 bg-white/[0.035] p-5 shadow-2xl sm:p-7">
+          <h3 className="font-display text-xl font-bold">Conte sobre o seu projeto</h3>
+          <p className="mt-1 text-sm text-white/55">Preencha os campos para enviar seu pedido de orçamento.</p>
+
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            <label className="grid gap-2 text-xs font-semibold text-white/80">
+              <span>Nome <span className="text-blue-300">*</span></span>
+              <input name="name" type="text" autoComplete="name" required placeholder="Seu nome completo"
+                className="h-11 w-full rounded-xl border border-white/10 bg-black/20 px-3 text-sm font-normal text-white placeholder:text-white/35 focus:border-cobalt focus:outline-none" />
+            </label>
+            <label className="grid gap-2 text-xs font-semibold text-white/80">
+              <span>Empresa ou Instagram / Site <span className="font-normal text-white/40">Opcional</span></span>
+              <input name="company" type="text" placeholder="Ex.: suaempresa.com.br"
+                className="h-11 w-full rounded-xl border border-white/10 bg-black/20 px-3 text-sm font-normal text-white placeholder:text-white/35 focus:border-cobalt focus:outline-none" />
+            </label>
+            <label className="grid gap-2 text-xs font-semibold text-white/80 sm:col-span-2">
+              <span>WhatsApp ou e-mail para retorno <span className="text-blue-300">*</span></span>
+              <input name="contact" type="text" required placeholder="(11) 99999-9999 ou nome@empresa.com"
+                className="h-11 w-full rounded-xl border border-white/10 bg-black/20 px-3 text-sm font-normal text-white placeholder:text-white/35 focus:border-cobalt focus:outline-none" />
+            </label>
+          </div>
+
+          <fieldset className="mt-5">
+            <legend className="mb-2.5 text-xs font-semibold text-white/80">Tipo de solução <span className="text-blue-300">*</span></legend>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {contactSolutions.map(({ value, title, description, icon: Icon }) => {
+                const selected = solution === value
+                return (
+                  <label key={value} className={`flex min-h-[76px] cursor-pointer items-start gap-3 rounded-xl border p-3 transition ${selected ? 'border-cobalt bg-cobalt/10' : 'border-white/10 bg-black/10 hover:border-white/25'}`}>
+                    <input className="sr-only" type="radio" name="solution" value={value} required checked={selected} onChange={() => setSolution(value)} />
+                    <span className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg border ${selected ? 'border-cobalt/50 bg-cobalt/20 text-blue-200' : 'border-white/10 bg-white/[0.04] text-white/55'}`}><Icon size={16} /></span>
+                    <span className="min-w-0">
+                      <span className="block text-xs font-bold">{title}</span>
+                      <span className="mt-1 block text-[11px] leading-snug text-white/50">{description}</span>
+                    </span>
+                  </label>
+                )
+              })}
+            </div>
+          </fieldset>
+
+          <label className="mt-5 grid gap-2 text-xs font-semibold text-white/80">
+            <span>Resumo do projeto <span className="text-blue-300">*</span></span>
+            <textarea name="summary" required maxLength={800} value={projectSummary} onChange={event => setProjectSummary(event.target.value)}
+              placeholder="O que você precisa resolver ou construir?" rows={4}
+              className="w-full resize-y rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm font-normal leading-relaxed text-white placeholder:text-white/35 focus:border-cobalt focus:outline-none" />
+            <span className="text-right text-[11px] font-normal text-white/40">{projectSummary.length} / 800</span>
+          </label>
+
+          <button type="submit" disabled={isSubmitting} className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-cobalt px-5 py-3 text-sm font-bold text-white shadow-[0_12px_30px_-12px_rgba(47,91,255,.9)] transition hover:-translate-y-0.5 hover:bg-cobalt-dark disabled:cursor-wait disabled:opacity-70">
+            {isSubmitting ? 'Enviando...' : 'Solicitar orçamento personalizado'} {!isSubmitting && <ArrowRight size={17} />}
+          </button>
+          {submitStatus && (
+            <p role={submitStatus.type === 'error' ? 'alert' : 'status'} className={`mt-3 text-center text-sm ${submitStatus.type === 'error' ? 'text-red-300' : 'text-blue-200'}`}>
+              {submitStatus.message}
+            </p>
+          )}
+          <p className="mt-3 text-center text-[11px] text-white/40">Seus dados serão usados apenas para responder à sua solicitação.</p>
+        </form>
+      </Container>
+    </section>
+  )
+}
