@@ -1,22 +1,12 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { MessageCircle } from 'lucide-react'
 import { wa } from '../config/site'
+export { Reveal, Stagger } from './motion'
+export type { RevealProps, StaggerProps, RevealDirection, RevealOptions } from './motion'
 
 export const Container = ({ children, className = '' }: { children: ReactNode; className?: string }) => (
   <div className={`mx-auto w-full max-w-6xl px-5 sm:px-8 ${className}`}>{children}</div>
 )
-
-export function Reveal({ children, className = '' }: { children: ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.classList.add('in'); io.disconnect() } }, { threshold: 0.12 })
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
-  return <div ref={ref} className={`reveal ${className}`}>{children}</div>
-}
 
 export function SectionTitle({ title, text, dark = false }: { title: string; text?: string; dark?: boolean }) {
   return (

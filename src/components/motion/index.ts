@@ -1,0 +1,5 @@
+export { Reveal } from './Reveal'
+export { Stagger } from './Stagger'
+export { useInView, useReducedMotion } from './hooks'
+export { MOTION_DEFAULTS, MOTION_EASING, STAGGER_DEFAULTS } from './config'
+export type { RevealDirection, RevealOptions, RevealProps, StaggerProps } from './types'
