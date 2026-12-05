@@ -1,18 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, ExternalLink, Layers, Maximize2, X } from 'lucide-react'
+import { AlertCircle, Check, ChevronLeft, ChevronRight, ExternalLink, Maximize2, Sparkles, X } from 'lucide-react'
 import type { Project } from '../data/content'
+import { Reveal, Stagger } from './motion'
 
 interface Props {
   projects: Project[]
-}
-
-function getSignedOffset(index: number, active: number, total: number): number {
-  if (total <= 1) return 0
-  if (total === 2) return index === active ? 0 : 1
-  let offset = index - active
-  if (offset > total / 2) offset -= total
-  if (offset < -total / 2) offset += total
-  return offset
 }
 
 export default function ProjectsCoverflow({ projects }: Props) {
@@ -60,8 +52,14 @@ export default function ProjectsCoverflow({ projects }: Props) {
   }
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); go(safeActive + 1) }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); go(safeActive - 1) }
+    if (e.key === 'ArrowRight') {
+      e.preventDefault()
+      go(safeActive + 1)
+    }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault()
+      go(safeActive - 1)
+    }
   }
 
   const onPointerDown = (e: React.PointerEvent) => {
@@ -82,280 +80,290 @@ export default function ProjectsCoverflow({ projects }: Props) {
   const isExternalLink = Boolean(current.link?.href.startsWith('http'))
 
   return (
-    <div className="space-y-6">
-      {/* 3D Coverflow Stage (adaptado do 3D Coverflow Carousel para a paleta ink + cobalt) */}
-      <div
-        role="region"
-        aria-roledescription="carrossel"
-        aria-label="Projetos em destaque"
-        tabIndex={0}
-        onKeyDown={onKeyDown}
-        onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
-        onPointerCancel={() => { swipeRef.current = null }}
-        className="relative overflow-hidden rounded-3xl border border-white/10 bg-ink px-3 pb-8 pt-8 text-white shadow-[0_30px_80px_-25px_rgba(10,15,31,0.7)] outline-none focus-visible:ring-2 focus-visible:ring-cobalt sm:px-8 sm:pb-10 sm:pt-10"
-      >
-        {/* Ambient lighting + subtle grid */}
-        <div className="pointer-events-none absolute inset-0" aria-hidden>
-          <div className="hero-grid absolute inset-0 opacity-60" />
-          <div className="absolute left-1/2 top-1/2 h-[360px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cobalt/25 blur-[110px]" />
-        </div>
-
-        {/* Eyebrow */}
-        <div className="relative z-10 mb-6 flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-blue-200/80 sm:mb-8">
-          <span className="h-px w-8 bg-gradient-to-r from-transparent to-cobalt/70" aria-hidden />
-          <span>Projetos em destaque</span>
-          <span className="h-px w-8 bg-gradient-to-l from-transparent to-cobalt/70" aria-hidden />
-        </div>
-
-        {/* 3D Perspective Stage */}
+    <>
+      <Reveal direction="up" distance={18} duration={0.55}>
         <div
-          className="relative z-10 mx-auto flex h-[330px] w-full max-w-4xl select-none items-center justify-center sm:h-[380px]"
-          style={{ perspective: '1200px' }}
+          role="region"
+          aria-roledescription="carrossel"
+          aria-label="Projetos desenvolvidos"
+          tabIndex={0}
+          onKeyDown={onKeyDown}
+          className="overflow-hidden rounded-3xl border border-line/90 bg-white shadow-[0_28px_70px_-34px_rgba(10,15,31,0.22)] outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
         >
-          <div className="relative flex h-full w-full items-center justify-center" style={{ transformStyle: 'preserve-3d' }}>
-            {projects.map((proj, i) => {
-              const offset = getSignedOffset(i, safeActive, total)
-              const isCenter = offset === 0
-              const abs = Math.abs(offset)
+          {/* 1. Barra integrada de indicação e navegação entre projetos */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-gradient-to-r from-ink via-ink2 to-ink px-4 py-3.5 text-white sm:px-7 sm:py-4">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+              <span className="inline-flex shrink-0 items-center rounded-full border border-cobalt/40 bg-cobalt/20 px-2.5 py-1 font-display text-xs font-bold tracking-wider text-blue-200">
+                {String(safeActive + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+              </span>
 
-              let transform = 'translateX(0%) translateZ(0px) rotateY(0deg) scale(1)'
-              let opacity = 1
-              let zIndex = 30
-              let pointerEvents: 'auto' | 'none' = 'auto'
+              {/* Seletor direto por nome no desktop/tablet */}
+              {total > 1 && (
+                <div className="hidden items-center gap-1.5 md:flex" role="tablist" aria-label="Selecionar projeto">
+                  {projects.map((p, i) => {
+                    const isCurrent = i === safeActive
+                    return (
+                      <button
+                        key={p.name}
+                        type="button"
+                        role="tab"
+                        aria-selected={isCurrent}
+                        onClick={() => setActive(i)}
+                        className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 focus-visible:ring-2 focus-visible:ring-cobalt ${
+                          isCurrent
+                            ? 'bg-cobalt text-white shadow-[0_6px_16px_-4px_rgba(47,91,255,0.85)]'
+                            : 'text-white/70 hover:bg-white/10 hover:text-white'
+                        }`}
+                      >
+                        {p.name}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
 
-              if (offset === -1) {
-                transform = 'translateX(-72%) translateZ(-120px) rotateY(22deg) scale(0.85)'
-                opacity = 0.72
-                zIndex = 20
-              } else if (offset === 1) {
-                transform = 'translateX(72%) translateZ(-120px) rotateY(-22deg) scale(0.85)'
-                opacity = 0.72
-                zIndex = 20
-              } else if (abs >= 2) {
-                transform = `translateX(${offset > 0 ? 96 : -96}%) translateZ(-240px) rotateY(${offset > 0 ? -34 : 34}deg) scale(0.68)`
-                opacity = total <= 4 ? 0 : 0.28
-                zIndex = 10
-                pointerEvents = total <= 4 ? 'none' : 'auto'
-              }
-
-              const cover = proj.images?.[0]?.src ?? proj.image
-
-              return (
-                <button
-                  key={proj.name}
-                  type="button"
-                  onClick={() => (isCenter ? setLightboxOpen(true) : setActive(i))}
-                  aria-label={isCenter ? `Ampliar telas de ${proj.name}` : `Selecionar projeto ${proj.name}`}
-                  aria-current={isCenter ? 'true' : undefined}
-                  style={{
-                    transform,
-                    opacity,
-                    zIndex,
-                    pointerEvents,
-                    transition: 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease, box-shadow 420ms ease',
-                  }}
-                  className={`group absolute h-[310px] w-[240px] overflow-hidden rounded-2xl border text-left sm:h-[360px] sm:w-[300px] md:w-[340px] ${
-                    isCenter
-                      ? 'border-white/25 bg-ink2 shadow-[0_26px_65px_-16px_rgba(47,91,255,0.55)] ring-1 ring-cobalt/40'
-                      : 'border-white/10 bg-ink2/80 shadow-xl hover:opacity-90'
-                  }`}
-                >
-                  {cover && (
-                    <img
-                      src={cover}
-                      alt={`Prévia do projeto ${proj.name}`}
-                      draggable={false}
-                      className={`h-full w-full object-cover object-top transition duration-500 ${
-                        isCenter ? 'group-hover:scale-[1.03]' : 'brightness-75'
-                      }`}
-                    />
-                  )}
-
-                  {/* Dark gradient overlay for legibility */}
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060913] via-[#060913]/75 to-black/25" />
-
-                  {/* Top badge */}
-                  <div className="absolute right-3.5 top-3.5 rounded-full border border-white/15 bg-ink/75 px-3 py-1 text-[11px] font-semibold text-white/90 backdrop-blur-md">
-                    #{proj.category}
-                  </div>
-
-                  {/* Bottom card info */}
-                  <div className="absolute inset-x-0 bottom-0 p-5 text-center">
-                    <p className="font-display text-lg font-extrabold uppercase tracking-tight text-white sm:text-xl">
-                      {proj.name}
-                    </p>
-                    {proj.tagline && (
-                      <p className="mt-1 line-clamp-2 text-xs text-white/75">{proj.tagline}</p>
-                    )}
-                    <div className="mx-auto my-3 h-0.5 w-8 rounded-full bg-cobalt/80" />
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider transition ${
-                        isCenter
-                          ? 'bg-cobalt text-white shadow-[0_8px_20px_-6px_rgba(47,91,255,0.9)]'
-                          : 'border border-white/20 bg-white/10 text-white/85'
-                      }`}
-                    >
-                      {isCenter ? (
-                        <>
-                          <Layers size={12} aria-hidden />
-                          {proj.images?.length ?? 1} telas • Ativo
-                        </>
-                      ) : (
-                        'Ver projeto'
-                      )}
-                    </span>
-                  </div>
-                </button>
-              )
-            })}
-          </div>
-
-          {/* Left & Right navigation arrows */}
-          {total > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={() => go(safeActive - 1)}
-                aria-label="Projeto anterior"
-                className="absolute left-0 top-1/2 z-40 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-ink/85 text-white shadow-lg backdrop-blur-md transition hover:border-cobalt hover:bg-cobalt sm:left-2"
-              >
-                <ChevronLeft size={20} />
-              </button>
-              <button
-                type="button"
-                onClick={() => go(safeActive + 1)}
-                aria-label="Próximo projeto"
-                className="absolute right-0 top-1/2 z-40 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-ink/85 text-white shadow-lg backdrop-blur-md transition hover:border-cobalt hover:bg-cobalt sm:right-2"
-              >
-                <ChevronRight size={20} />
-              </button>
-            </>
-          )}
-        </div>
-
-        {/* Pagination dots */}
-        {total > 1 && (
-          <div className="relative z-10 mt-6 flex items-center justify-center gap-2" role="tablist" aria-label="Selecionar projeto">
-            {projects.map((p, i) => {
-              const isCurrent = i === safeActive
-              return (
-                <button
-                  key={p.name}
-                  type="button"
-                  role="tab"
-                  aria-selected={isCurrent}
-                  aria-label={`Ir para ${p.name}`}
-                  onClick={() => setActive(i)}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    isCurrent ? 'w-8 bg-cobalt shadow-[0_0_12px_rgba(47,91,255,0.8)]' : 'w-2 bg-white/30 hover:bg-white/60'
-                  }`}
-                />
-              )
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Detalhes do projeto selecionado + galeria de telas da pasta */}
-      <article className="grid overflow-hidden rounded-2xl border border-line bg-white shadow-[0_24px_60px_-32px_rgba(10,15,31,0.22)] lg:grid-cols-[1fr_1.05fr]">
-        <div className="p-6 sm:p-8">
-          <span className="rounded-full bg-cobalt-soft px-3 py-1 text-xs font-bold text-cobalt">{current.category}</span>
-          <h3 className="mt-3 font-display text-xl font-bold">{current.name}</h3>
-          <p className="mt-2 text-muted">{current.description}</p>
-          <dl className="mt-5 grid gap-3 text-sm">
-            <div><dt className="font-bold">Problema</dt><dd className="text-muted">{current.problem}</dd></div>
-            <div><dt className="font-bold">Solução</dt><dd className="text-muted">{current.solution}</dd></div>
-          </dl>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {current.features.map(f => (
-              <li key={f} className="rounded-lg bg-paper px-3 py-1.5 text-xs">{f}</li>
-            ))}
-          </ul>
-          {current.tech.length > 0 && (
-            <p className="mt-4 text-xs text-muted">Tecnologias: {current.tech.join(', ')}</p>
-          )}
-          {current.link && (
-            <a
-              href={current.link.href}
-              {...(isExternalLink ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              className="mt-5 inline-flex min-h-[44px] items-center gap-2 font-bold text-cobalt transition hover:gap-3"
-            >
-              {current.link.label} <ExternalLink size={16} />
-            </a>
-          )}
-        </div>
-
-        {/* Multi-screen gallery for the selected project */}
-        {activeImg && (
-          <div className="flex flex-col justify-between border-t border-line bg-[#F8FAFC] p-5 sm:p-7 lg:border-l lg:border-t-0">
-            <div>
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted">
-                  Telas do projeto • {activeImg.label}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setLightboxOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-cobalt hover:text-cobalt"
-                >
-                  <Maximize2 size={13} aria-hidden />
-                  Ampliar tela
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setLightboxOpen(true)}
-                aria-label={`Ampliar imagem ${activeImg.label} de ${current.name}`}
-                className="group relative block aspect-[16/10] w-full overflow-hidden rounded-xl border border-line bg-white text-left shadow-sm"
-              >
-                <img
-                  src={activeImg.src}
-                  alt={`Tela ${activeImg.label} do projeto ${current.name}`}
-                  className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-[1.02]"
-                />
-                <span className="pointer-events-none absolute bottom-3 right-3 rounded-lg bg-ink/80 px-2.5 py-1 text-[11px] font-medium text-white opacity-0 backdrop-blur-sm transition group-hover:opacity-100">
-                  Clique para ampliar
-                </span>
-              </button>
+              {/* Nome resumido no mobile */}
+              <span className="truncate font-display text-sm font-bold text-white md:hidden">
+                {current.name}
+              </span>
             </div>
 
-            {gallery.length > 1 && (
-              <div className="mt-4 grid grid-cols-3 gap-2.5">
-                {gallery.map((img, idx) => {
-                  const selected = idx === safeImgIndex
-                  return (
-                    <button
-                      key={img.src}
-                      type="button"
-                      onClick={() => setImgIndex(idx)}
-                      aria-pressed={selected}
-                      className={`group overflow-hidden rounded-xl border bg-white text-left transition ${
-                        selected
-                          ? 'border-cobalt ring-2 ring-cobalt/20'
-                          : 'border-line opacity-75 hover:border-cobalt/50 hover:opacity-100'
+            {/* Controles anterior / próximo + dots no mobile */}
+            {total > 1 && (
+              <div className="flex items-center gap-2">
+                <div className="mr-1 flex items-center gap-1.5 md:hidden" aria-hidden>
+                  {projects.map((p, i) => (
+                    <span
+                      key={p.name}
+                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                        i === safeActive ? 'w-5 bg-cobalt' : 'w-1.5 bg-white/30'
                       }`}
-                    >
-                      <div className="aspect-[16/10] w-full overflow-hidden border-b border-line bg-paper">
-                        <img
-                          src={img.src}
-                          alt={img.label}
-                          loading="lazy"
-                          className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-105"
-                        />
-                      </div>
-                      <span className={`block truncate px-2 py-1.5 text-[11px] font-medium ${selected ? 'text-cobalt font-bold' : 'text-muted'}`}>
-                        {img.label}
-                      </span>
-                    </button>
-                  )
-                })}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => go(safeActive - 1)}
+                  aria-label="Projeto anterior"
+                  className="grid h-10 w-10 place-items-center rounded-xl border border-white/15 bg-white/[0.06] text-white transition duration-200 hover:scale-105 hover:border-cobalt hover:bg-cobalt active:scale-95 focus-visible:ring-2 focus-visible:ring-cobalt"
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => go(safeActive + 1)}
+                  aria-label="Próximo projeto"
+                  className="grid h-10 w-10 place-items-center rounded-xl border border-white/15 bg-white/[0.06] text-white transition duration-200 hover:scale-105 hover:border-cobalt hover:bg-cobalt active:scale-95 focus-visible:ring-2 focus-visible:ring-cobalt"
+                >
+                  <ChevronRight size={18} />
+                </button>
               </div>
             )}
           </div>
-        )}
-      </article>
+
+          {/* 2. Composição principal integrada: Imagem (esquerda) + Informações (direita) */}
+          <article className="grid lg:grid-cols-[1.15fr_0.85fr]">
+            {/* Coluna esquerda (desktop) / 2º bloco (mobile): Imagem e galeria */}
+            {activeImg && (
+              <div
+                onPointerDown={onPointerDown}
+                onPointerUp={onPointerUp}
+                onPointerCancel={() => { swipeRef.current = null }}
+                className="flex flex-col justify-between border-b border-line/80 bg-gradient-to-b from-[#F8FAFC] to-[#F1F5F9] p-4 sm:p-6 lg:border-b-0 lg:border-r lg:p-7"
+              >
+                <Reveal direction="none" scale={0.96} duration={0.55} delay={0.08}>
+                  <div className="overflow-hidden rounded-2xl border border-line/90 bg-white shadow-[0_20px_48px_-22px_rgba(10,15,31,0.28)]">
+                    {/* Barra de janela do mockup */}
+                    <div className="flex items-center justify-between border-b border-line/80 bg-[#F8FAFC] px-3.5 py-2.5">
+                      <div className="flex items-center gap-1.5" aria-hidden>
+                        <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+                      </div>
+                      <span className="truncate px-3 text-[11px] font-medium text-muted">
+                        {current.name} • {activeImg.label}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setLightboxOpen(true)}
+                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-ink/75 transition hover:bg-cobalt-soft hover:text-cobalt focus-visible:ring-2 focus-visible:ring-cobalt"
+                      >
+                        <Maximize2 size={12} aria-hidden />
+                        Ampliar
+                      </button>
+                    </div>
+
+                    {/* Captura principal com transição suave na troca */}
+                    <button
+                      key={`${current.name}-${activeImg.src}`}
+                      type="button"
+                      onClick={() => setLightboxOpen(true)}
+                      aria-label={`Ampliar imagem ${activeImg.label} de ${current.name}`}
+                      className="project-fade group relative block aspect-[16/10] w-full overflow-hidden bg-white text-left"
+                    >
+                      <img
+                        src={activeImg.src}
+                        alt={`Tela ${activeImg.label} do projeto ${current.name}`}
+                        draggable={false}
+                        className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.02]"
+                      />
+                      <span className="pointer-events-none absolute bottom-3 right-3 rounded-lg bg-ink/85 px-2.5 py-1 text-[11px] font-medium text-white opacity-0 backdrop-blur-sm transition duration-200 group-hover:opacity-100">
+                        Clique para ampliar
+                      </span>
+                    </button>
+                  </div>
+                </Reveal>
+
+                {/* Miniaturas das telas do projeto */}
+                {gallery.length > 1 && (
+                  <div className="mt-3.5 grid grid-cols-3 gap-2.5">
+                    {gallery.map((img, idx) => {
+                      const selected = idx === safeImgIndex
+                      return (
+                        <button
+                          key={img.src}
+                          type="button"
+                          onClick={() => setImgIndex(idx)}
+                          aria-pressed={selected}
+                          className={`group overflow-hidden rounded-xl border bg-white text-left transition-all duration-200 focus-visible:ring-2 focus-visible:ring-cobalt ${
+                            selected
+                              ? 'border-cobalt shadow-[0_6px_16px_-8px_rgba(47,91,255,0.45)] ring-2 ring-cobalt/20'
+                              : 'border-line opacity-80 hover:border-cobalt/50 hover:opacity-100'
+                          }`}
+                        >
+                          <div className="aspect-[16/10] w-full overflow-hidden border-b border-line bg-paper">
+                            <img
+                              src={img.src}
+                              alt={img.label}
+                              loading="lazy"
+                              className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-105"
+                            />
+                          </div>
+                          <span className={`block truncate px-2.5 py-1.5 text-[11px] font-medium ${selected ? 'font-bold text-cobalt' : 'text-muted'}`}>
+                            {img.label}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Coluna direita (desktop) / Blocos 3..7 (mobile): Detalhes do projeto */}
+            <Stagger
+              key={current.name}
+              delayChildren={0.04}
+              staggerDelay={0.05}
+              direction="up"
+              distance={10}
+              duration={0.4}
+              className="flex flex-col justify-between p-5 sm:p-7 lg:p-8"
+            >
+              {/* 3. Nome e categoria */}
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center rounded-full border border-cobalt/20 bg-cobalt-soft px-3 py-1 text-xs font-bold text-cobalt">
+                    {current.category}
+                  </span>
+                  {current.tagline && (
+                    <span className="text-xs font-medium text-muted">{current.tagline}</span>
+                  )}
+                </div>
+
+                <h3 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-[1.7rem]">
+                  {current.name}
+                </h3>
+              </div>
+
+              {/* 4. Descrição + contexto Problema & Solução */}
+              <div className="mt-3.5 space-y-3">
+                <p className="text-[15px] leading-relaxed text-ink/85">{current.description}</p>
+
+                <dl className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                  <div className="rounded-xl border border-line/80 bg-paper/75 p-3">
+                    <dt className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ink">
+                      <AlertCircle size={12} className="text-cobalt" aria-hidden />
+                      <span>Problema</span>
+                    </dt>
+                    <dd className="mt-1 text-xs leading-relaxed text-muted">{current.problem}</dd>
+                  </div>
+                  <div className="rounded-xl border border-cobalt/15 bg-[#F5F7FF] p-3">
+                    <dt className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ink">
+                      <Sparkles size={12} className="text-cobalt" aria-hidden />
+                      <span>Solução</span>
+                    </dt>
+                    <dd className="mt-1 text-xs leading-relaxed text-ink/80">{current.solution}</dd>
+                  </div>
+                </dl>
+              </div>
+
+              {/* 5. Principais funcionalidades */}
+              <div className="mt-4">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-muted">
+                  Principais funcionalidades
+                </p>
+                <ul className="mt-2 grid gap-x-3 gap-y-1.5 sm:grid-cols-2">
+                  {current.features.map(f => (
+                    <li key={f} className="flex items-start gap-2 text-xs leading-relaxed text-ink/85 sm:text-[13px]">
+                      <Check size={14} strokeWidth={2.3} className="mt-0.5 shrink-0 text-cobalt" aria-hidden />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* 6. Tecnologias */}
+              {current.tech.length > 0 && (
+                <div className="mt-4 border-t border-line/80 pt-4">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-muted">
+                    Tecnologias utilizadas
+                  </p>
+                  <ul className="mt-2 flex flex-wrap gap-1.5">
+                    {current.tech.map(t => (
+                      <li
+                        key={t}
+                        className="rounded-full border border-cobalt/15 bg-cobalt-soft/60 px-2.5 py-1 text-xs font-semibold text-cobalt"
+                      >
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* 7. Botões de ação */}
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                {current.link && (
+                  <a
+                    href={current.link.href}
+                    {...(isExternalLink ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    className="group/btn inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-cobalt px-5 py-2.5 text-sm font-bold text-white shadow-[0_10px_26px_-10px_rgba(47,91,255,0.85)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-cobalt-dark active:translate-y-0 sm:flex-none"
+                  >
+                    <span>{current.link.label}</span>
+                    <ExternalLink
+                      size={15}
+                      className="transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+                      aria-hidden
+                    />
+                  </a>
+                )}
+                {activeImg && (
+                  <button
+                    type="button"
+                    onClick={() => setLightboxOpen(true)}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-ink transition-all duration-200 hover:border-cobalt/50 hover:text-cobalt focus-visible:ring-2 focus-visible:ring-cobalt"
+                  >
+                    <Maximize2 size={15} aria-hidden />
+                    <span>Ampliar telas</span>
+                  </button>
+                )}
+              </div>
+            </Stagger>
+          </article>
+        </div>
+      </Reveal>
 
       {/* Lightbox modal for full inspection */}
       {lightboxOpen && activeImg && (
@@ -373,7 +381,9 @@ export default function ProjectsCoverflow({ projects }: Props) {
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5 text-white">
               <div>
                 <p className="font-display text-sm font-bold sm:text-base">{current.name}</p>
-                <p className="text-xs text-white/60">{activeImg.label} ({safeImgIndex + 1}/{gallery.length})</p>
+                <p className="text-xs text-white/60">
+                  {activeImg.label} ({safeImgIndex + 1}/{gallery.length})
+                </p>
               </div>
               <div className="flex items-center gap-2">
                 {gallery.length > 1 && (
@@ -417,6 +427,6 @@ export default function ProjectsCoverflow({ projects }: Props) {
           </div>
         </div>
       )}
-    </div>
+    </>
   )
 }
