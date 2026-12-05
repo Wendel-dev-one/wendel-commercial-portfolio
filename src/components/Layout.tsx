@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, Menu, X, MessageCircle, Mail, Github, Linkedin } from 'lucide-react'
 import { site, wa } from '../config/site'
-import { Container } from './ui'
+import { Container, Reveal, Stagger } from './ui'
 
 const links = [['Início', '#inicio'], ['Serviços', '#servicos'], ['Projetos', '#projetos'], ['Sobre mim', '#sobre'], ['Contato', '#contato']] as const
 
@@ -158,25 +158,91 @@ export const FloatingWhatsApp = () => (
 )
 
 export function Footer() {
-  const ic = 'grid h-11 w-11 place-items-center rounded-lg border border-white/15 text-white/80 transition hover:bg-white/10 hover:text-white'
+  const ic =
+    'grid h-11 w-11 place-items-center rounded-xl border border-white/15 bg-white/[0.03] text-white/80 transition-all duration-200 hover:-translate-y-0.5 hover:border-cobalt/50 hover:bg-cobalt/15 hover:text-white focus-visible:ring-2 focus-visible:ring-cobalt'
+
   return (
-    <footer className="bg-[#070B17] py-12 text-white/70">
-      <Container className="grid gap-10 md:grid-cols-3">
-        <div>
-          <p className="font-display text-lg font-bold text-white">{site.name}</p>
-          <p className="mt-3 max-w-xs text-sm">Sites, sistemas personalizados, automações e agentes de inteligência artificial para empresas e empreendedores.</p>
-        </div>
-        <nav aria-label="Rodapé" className="grid grid-cols-2 gap-2 text-sm">
-          {links.map(([l, h]) => <a key={h} href={h} className="py-1 hover:text-white">{l}</a>)}
-        </nav>
-        <div className="flex gap-3">
-          <a className={ic} href={wa()} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><MessageCircle size={20} /></a>
-          <a className={ic} href={`mailto:${site.email}`} aria-label="E-mail"><Mail size={20} /></a>
-          <a className={ic} href={site.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Linkedin size={20} /></a>
-          <a className={ic} href={site.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Github size={20} /></a>
-        </div>
-      </Container>
-      <Container className="mt-10 border-t border-white/10 pt-6 text-xs">© {new Date().getFullYear()} {site.name}. Todos os direitos reservados.</Container>
+    <footer className="border-t border-white/10 bg-[#070B17] py-12 text-white/75 sm:py-14">
+      <Reveal direction="none" duration={0.5}>
+        <Container>
+          <Stagger
+            className="grid gap-10 md:grid-cols-[1.25fr_0.9fr_0.85fr]"
+            direction="up"
+            distance={12}
+            duration={0.45}
+            delayChildren={0.05}
+            staggerDelay={0.08}
+          >
+            {/* Marca e descrição */}
+            <div>
+              <a href="#inicio" className="group inline-flex items-center gap-3 focus-visible:rounded-xl">
+                <BrandMark />
+                <div className="leading-tight">
+                  <span className="block font-display text-lg font-bold tracking-tight text-white">
+                    {site.name}
+                  </span>
+                  <span className="block text-xs font-medium text-blue-300/80">{site.role}</span>
+                </div>
+              </a>
+              <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/65">
+                Sites, sistemas personalizados, automações e agentes de inteligência artificial para empresas e empreendedores.
+              </p>
+            </div>
+
+            {/* Navegação */}
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-white/50">Navegação</p>
+              <nav aria-label="Rodapé" className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
+                {links.map(([l, h]) => (
+                  <a
+                    key={h}
+                    href={h}
+                    className="inline-flex py-1 text-white/75 transition-colors duration-200 hover:text-white"
+                  >
+                    {l}
+                  </a>
+                ))}
+              </nav>
+            </div>
+
+            {/* Contato e redes sociais */}
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-white/50">Contato e redes</p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <a className={ic} href={wa()} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+                  <MessageCircle size={19} aria-hidden />
+                </a>
+                <a className={ic} href={`mailto:${site.email}`} aria-label="E-mail">
+                  <Mail size={19} aria-hidden />
+                </a>
+                <a className={ic} href={site.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                  <Linkedin size={19} aria-hidden />
+                </a>
+                <a className={ic} href={site.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                  <Github size={19} aria-hidden />
+                </a>
+              </div>
+              <a
+                href={`mailto:${site.email}`}
+                className="mt-4 inline-block break-all text-xs text-white/60 transition-colors duration-200 hover:text-white"
+              >
+                {site.email}
+              </a>
+            </div>
+          </Stagger>
+
+          <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between">
+            <p>© {new Date().getFullYear()} {site.name}. Todos os direitos reservados.</p>
+            <a
+              href="#inicio"
+              className="inline-flex items-center gap-1 text-white/60 transition-colors duration-200 hover:text-white"
+            >
+              Voltar ao topo
+              <ArrowUpRight size={14} aria-hidden />
+            </a>
+          </div>
+        </Container>
+      </Reveal>
     </footer>
   )
 }
