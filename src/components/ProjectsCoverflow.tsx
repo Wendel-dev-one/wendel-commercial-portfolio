@@ -163,31 +163,31 @@ export default function ProjectsCoverflow({ projects }: Props) {
           </div>
 
           {/* 2. Composição principal integrada: Imagem (esquerda) + Informações (direita) */}
-          <article className="grid lg:grid-cols-[1.15fr_0.85fr]">
+          <article className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr]">
             {/* Coluna esquerda (desktop) / 2º bloco (mobile): Imagem e galeria */}
             {activeImg && (
               <div
                 onPointerDown={onPointerDown}
                 onPointerUp={onPointerUp}
                 onPointerCancel={() => { swipeRef.current = null }}
-                className="flex flex-col justify-between border-b border-line/80 bg-gradient-to-b from-[#F8FAFC] to-[#F1F5F9] p-4 sm:p-6 lg:border-b-0 lg:border-r lg:p-7"
+                className="flex min-w-0 flex-col justify-between border-b border-line/80 bg-gradient-to-b from-[#F8FAFC] to-[#F1F5F9] p-4 sm:p-6 lg:border-b-0 lg:border-r lg:p-7"
               >
-                <Reveal direction="none" scale={0.96} duration={0.55} delay={0.08}>
+                <Reveal direction="none" scale={0.96} duration={0.55} delay={0.08} className="min-w-0">
                   <div className="overflow-hidden rounded-2xl border border-line/90 bg-white shadow-[0_20px_48px_-22px_rgba(10,15,31,0.28)]">
                     {/* Barra de janela do mockup */}
-                    <div className="flex items-center justify-between border-b border-line/80 bg-[#F8FAFC] px-3.5 py-2.5">
-                      <div className="flex items-center gap-1.5" aria-hidden>
+                    <div className="flex items-center justify-between gap-2 border-b border-line/80 bg-[#F8FAFC] px-3 py-2.5 sm:px-3.5">
+                      <div className="flex shrink-0 items-center gap-1.5" aria-hidden>
                         <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
                         <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
                         <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
                       </div>
-                      <span className="truncate px-3 text-[11px] font-medium text-muted">
+                      <span className="min-w-0 flex-1 truncate px-1 text-center text-[11px] font-medium text-muted sm:px-2">
                         {current.name} • {activeImg.label}
                       </span>
                       <button
                         type="button"
                         onClick={() => setLightboxOpen(true)}
-                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-ink/75 transition hover:bg-cobalt-soft hover:text-cobalt focus-visible:ring-2 focus-visible:ring-cobalt"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-ink/75 transition hover:bg-cobalt-soft hover:text-cobalt focus-visible:ring-2 focus-visible:ring-cobalt"
                       >
                         <Maximize2 size={12} aria-hidden />
                         Ampliar
@@ -217,7 +217,7 @@ export default function ProjectsCoverflow({ projects }: Props) {
 
                 {/* Miniaturas das telas do projeto */}
                 {gallery.length > 1 && (
-                  <div className="mt-3.5 grid grid-cols-3 gap-2.5">
+                  <div className="mt-3.5 grid grid-cols-3 gap-2 sm:gap-2.5">
                     {gallery.map((img, idx) => {
                       const selected = idx === safeImgIndex
                       return (
@@ -226,7 +226,7 @@ export default function ProjectsCoverflow({ projects }: Props) {
                           type="button"
                           onClick={() => setImgIndex(idx)}
                           aria-pressed={selected}
-                          className={`group overflow-hidden rounded-xl border bg-white text-left transition-all duration-200 focus-visible:ring-2 focus-visible:ring-cobalt ${
+                          className={`group min-w-0 overflow-hidden rounded-xl border bg-white text-left transition-all duration-200 focus-visible:ring-2 focus-visible:ring-cobalt ${
                             selected
                               ? 'border-cobalt shadow-[0_6px_16px_-8px_rgba(47,91,255,0.45)] ring-2 ring-cobalt/20'
                               : 'border-line opacity-80 hover:border-cobalt/50 hover:opacity-100'
@@ -259,7 +259,7 @@ export default function ProjectsCoverflow({ projects }: Props) {
               direction="up"
               distance={10}
               duration={0.4}
-              className="flex flex-col justify-between p-5 sm:p-7 lg:p-8"
+              className="flex min-w-0 flex-col justify-between p-5 sm:p-7 lg:p-8"
             >
               {/* 3. Nome e categoria */}
               <div>
