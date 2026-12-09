@@ -185,7 +185,7 @@ export function Footer() {
                 </div>
               </a>
               <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/65">
-                Sites, sistemas personalizados, automações e agentes de inteligência artificial para empresas e empreendedores.
+                Sites, sistemas personalizados, automações e agentes de inteligência artificial para empresas e empreendedores de pequenos e grandes negócios.
               </p>
             </div>
 
