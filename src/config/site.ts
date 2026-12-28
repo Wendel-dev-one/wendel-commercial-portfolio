@@ -2,9 +2,9 @@
 export const site = {
   name: 'Wendel Silva',
   role: 'Soluções digitais sob medida',
-  whatsapp: '5511995057817',
+  whatsapp: '5511914608640',
   formspreeEndpoint: 'https://formspree.io/f/maejwzlo',
-  email: 'wendel.04silva@gmail.com',
+  email: 'wendelsilva.devtech@gmail.com',
   github: 'https://github.com/Wendel-dev-one',
   linkedin: 'https://www.linkedin.com/in/wendel-silva-099400450/',
   photo: '/foto.jpeg', // ex.: '/foto.jpg' (coloque o arquivo em /public)

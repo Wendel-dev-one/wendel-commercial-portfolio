@@ -138,6 +138,6 @@ Publique o conteúdo da pasta `dist/` em um serviço de hospedagem estática, co
 
 ## Contato
 
-- E-mail: wendel.04silva@gmail.com
+- E-mail: wendelsilva.devtech@gmail.com
 - LinkedIn: https://www.linkedin.com/in/wendel-silva-099400450/
 - GitHub: https://github.com/Wendel-dev-one
